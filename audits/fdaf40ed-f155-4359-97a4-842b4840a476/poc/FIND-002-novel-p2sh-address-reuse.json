@@ -1,0 +1,11 @@
+{
+  "finding_id": "FIND-002",
+  "type": "NOVEL_p2sh_address_reuse",
+  "severity": "High",
+  "contract_path": "contracts/vulnerable.cash",
+  "txid": "840de8c1dc8045e89ff68fa6bc11e635126fa4e3f8bc80ca283035661e4d1c32",
+  "raw_tx": "02000000011bf406fb6ef1e4578f9e7e5518fe32f079bd3b346cbf73f1cac09ed46eccdce4000000000d000b76009c63755167519d5168feffffff0258090300000000001976a914ea3d8b1976def89a0b0ee49cb25c30ac88e8828f88ac5a0300000000000023aa20e396d0c4a522fbdce9190d8befab37b9ea8bc53150a9c584ae862ca3cb5f79618767000000",
+  "regtest_block_height": 104,
+  "attempts": 1,
+  "exploit_explanation": "Step 1: Alice deploys this contract intending to lock her own funds. She sends 1 BCH to the derived P2SH(32) address, creating UTXO-A. Step 2: Bob independently uses the same contract code (same bytecode, same address) and sends 2 BCH to the identical address, creating UTXO-B. Step 3: Both UTXOs sit at the same address. If any future spending logic were added that is meant to distinguish Alice's funds from Bob's, it cannot do so by address alone — both UTXOs share the same locking script. Step 4: Combined with the ANYONE_CAN_SPEND flaw, an attacker need only sweep once and can select whichever UTXO has the highest value, with no obligation to interact with a specific depositor's funds. Even without the ANYONE_CAN_SPEND flaw, address reuse means that any credential or secret that unlocks one party's UTXO also unlocks all others at the same address."
+}

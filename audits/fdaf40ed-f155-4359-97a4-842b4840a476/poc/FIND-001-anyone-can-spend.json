@@ -1,0 +1,11 @@
+{
+  "finding_id": "FIND-001",
+  "type": "ANYONE_CAN_SPEND",
+  "severity": "Critical",
+  "contract_path": "contracts/vulnerable.cash",
+  "txid": "6774c4b44eb35d19e44bad585b2b5d7aad1477273eb1db9b7cd44f45093d7af5",
+  "raw_tx": "02000000013d70804c4aaea016be8922431b5159436bdb5f88e8af63f8d23d111f104f4b51000000000d000b76009c63755167519d5168feffffff02b8820100000000001976a914e0b8bf1368ed1c7a9c061b7db6e8eb56cc95c4f388ac5a0300000000000023aa20e396d0c4a522fbdce9190d8befab37b9ea8bc53150a9c584ae862ca3cb5f79618766000000",
+  "regtest_block_height": 103,
+  "attempts": 1,
+  "exploit_explanation": "Step 1: A legitimate party sends BCH (or a CashTokens UTXO) to the P2SH(32) address derived from the compiled `AnyoneCanSpend` bytecode, creating a contract UTXO on the BCH chain. Step 2: An attacker monitoring the mempool or a block explorer identifies the funded UTXO and its value. Step 3: The attacker constructs a BCH transaction with a single input that references the contract UTXO. The unlocking script for this input consists only of the cashc function-selector dispatcher byte for either `redeem` (selector 0x00) or `unlock` (selector 0x01), followed by no additional stack items, since neither function declares any parameters. Step 4: BCHN concatenates the unlocking script with the P2SH redeem script (the compiled contract bytecode). The only substantive opcodes executed are OP_1 and OP_VERIFY — the compiled form of `require(true)` — which push the integer 1 onto the stack and verify it, succeeding unconditionally. Step 5: BCHN validates the transaction as well-formed and relays it. The attacker's designated output receives the full UTXO value minus the miner fee. No cryptographic material whatsoever is required — no signature, no token capability, no timelock. A miner can include this sweep transaction in the same block that confirms the original funding transaction, giving the depositor zero opportunity to recover their funds. Because both `redeem` and `unlock` are independently exploitable, rotating to the other function provides no protection."
+}
