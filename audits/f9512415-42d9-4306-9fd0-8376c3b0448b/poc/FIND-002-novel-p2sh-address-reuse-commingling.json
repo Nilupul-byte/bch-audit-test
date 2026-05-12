@@ -1,0 +1,11 @@
+{
+  "finding_id": "FIND-002",
+  "type": "NOVEL_p2sh_address_reuse_commingling",
+  "severity": "High",
+  "contract_path": "contracts/vulnerable.cash",
+  "txid": "37dd88757869ffbe685ce09ff2b5fa5b060c795cb91bd3942d3194e7ed6fe6db",
+  "raw_tx": "020000000165e301ca64eff77a3ce79c1c6ca8233df3f2af9229fbfb7cc9fcbd5b755279ee000000000d510b76009c63755167519d5168feffffff0258090300000000001976a9144e31dcdcf1abed56fec1c6cbaa1f7c772af7a11c88ac5a0300000000000023aa20e396d0c4a522fbdce9190d8befab37b9ea8bc53150a9c584ae862ca3cb5f79618767000000",
+  "regtest_block_height": 104,
+  "attempts": 2,
+  "exploit_explanation": "Step 1: Alice deposits 100,000 sat to the AnyoneCanSpend P2SH(32) address, creating UTXO-A. Step 2: Bob independently deposits 200,000 sat to the same address (same bytecode, no constructor args to differentiate), creating UTXO-B. Step 3: An attacker constructs a BCH transaction with two inputs: UTXO-A and UTXO-B. Each input's unlocking script provides the appropriate function selector byte (either `redeem` or `unlock`) and satisfies the trivial `require(true)` guard. Step 4: Both inputs are validated independently by BCHN script evaluation, both succeed. The attacker's single output receives approximately 300,000 sat minus the miner fee, draining both Alice's and Bob's UTXOs atomically. The ANYONE_CAN_SPEND vulnerability is the enabling condition, but the address reuse amplifies the blast radius to all depositors simultaneously."
+}

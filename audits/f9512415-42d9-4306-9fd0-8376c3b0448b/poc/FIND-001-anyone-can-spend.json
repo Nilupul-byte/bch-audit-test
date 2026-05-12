@@ -1,0 +1,11 @@
+{
+  "finding_id": "FIND-001",
+  "type": "ANYONE_CAN_SPEND",
+  "severity": "Critical",
+  "contract_path": "contracts/vulnerable.cash",
+  "txid": "93fe7ca86f4460dd424518599a655efe35278334ec241f107457a62e4cbe4504",
+  "raw_tx": "02000000013ff94d2e05ff464f6c2959fc12d3a3b67c47ea9b436aa37da67e23c2b03ee45f000000000d000b76009c63755167519d5168feffffff02b8820100000000001976a9146ce9ecbd1b62fff864683d63620d48590418c46088ac5a0300000000000023aa20e396d0c4a522fbdce9190d8befab37b9ea8bc53150a9c584ae862ca3cb5f79618766000000",
+  "regtest_block_height": 103,
+  "attempts": 1,
+  "exploit_explanation": "Step 1: A legitimate user sends BCH to the P2SH(32) address derived from the compiled AnyoneCanSpend bytecode, creating a contract UTXO on the BCH chain. Step 2: An attacker (or miner) observing the mempool or a block explorer identifies the funded UTXO and its satoshi value. Step 3: The attacker constructs a BCH transaction with one input referencing the contract UTXO. The unlocking script contains only the function selector byte that dispatches to `redeem` (cashc's multi-function dispatcher uses a leading byte to select the branch), with no additional arguments required since the function takes none. Step 4: BCHN evaluates the combined unlocking script and locking script. The dispatcher branch for `redeem` executes OP_1 OP_VERIFY, which pushes 1 and verifies it — succeeding unconditionally. The script returns true. Step 5: BCHN validates and relays the transaction. The attacker's output receives the full UTXO value minus the miner relay fee. No cryptographic material is needed. A miner can include the sweep in the same block as the funding transaction, giving the original depositor zero opportunity to recover their funds."
+}
